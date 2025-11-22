@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROOT_ACCESS // GOD_MODE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Black+Ops+One&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE ENGINE --- */
+        :root { --primary: #00ff41; --secondary: #003300; --alert: #ff003c; --bg: #000000; }
+        body {
+            background-color: var(--bg); color: var(--primary);
+            font-family: 'Share Tech Mono', monospace; overflow: hidden;
+            perspective: 1000px; height: 100vh; margin: 0; cursor: crosshair;
+        }
+
+        /* --- CRT EFFECTS --- */
+        .crt-overlay {
+            position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+        }
+        .scanline {
+            width: 100%; height: 5px; background: rgba(0, 255, 65, 0.1);
+            position: fixed; z-index: 9999; animation: scan 6s linear infinite; pointer-events: none;
+        }
+        @keyframes scan { 0% { top: -10%; } 100% { top: 110%; } }
+
+        /* --- 3D LAYERS --- */
+        #reality-layer {
+            width: 100%; height: 100%; display: flex;
+            transform-style: preserve-3d; transition: transform 0.1s ease-out;
+            opacity: 0; /* Hidden until boot */
+        }
+
+        /* --- HACKER UI COMPONENTS --- */
+        .cyber-glass {
+            background: rgba(0, 15, 0, 0.85); border: 1px solid var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.05); backdrop-filter: blur(4px);
+            position: relative;
+        }
+        .cyber-glass::after {
+            content: ''; position: absolute; top: 0; right: 0; width: 10px; height: 10px;
+            border-top: 2px solid var(--primary); border-right: 2px solid var(--primary);
+        }
+        
+        /* Buttons */
+        .cmd-btn {
+            background: #000; border: 1px solid var(--primary); color: var(--primary);
+            padding: 10px 15px; text-transform: uppercase; letter-spacing: 2px;
+            transition: 0.1s; position: relative; overflow: hidden;
+        }
+        .cmd-btn:hover { background: var(--primary); color: #000; box-shadow: 0 0 20px var(--primary); }
+        .cmd-btn:active { transform: scale(0.98); }
+        .cmd-btn.danger { border-color: var(--alert); color: var(--alert); }
+        .cmd-btn.danger:hover { background: var(--alert); color: #000; box-shadow: 0 0 20px var(--alert); }
+
+        /* Glitch Text Animation */
+        .glitch-hover:hover { animation: glitch-anim 0.3s infinite; }
+        @keyframes glitch-anim {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        /* --- BOOT SCREEN --- */
+        #boot-overlay {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .boot-btn {
+            border: 2px solid var(--primary); padding: 20px 40px; font-size: 20px;
+            color: var(--primary); background: transparent; cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(0, 255, 65, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0); } }
+
+        /* --- DATA STREAM SIDEBAR --- */
+        .data-stream {
+            font-size: 10px; line-height: 10px; color: #004400; overflow: hidden;
+            white-space: pre-wrap; word-break: break-all; mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #004400; }
+        .hide { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="crt-overlay"></div>
+    <div class="scanline"></div>
+
+    <div id="boot-overlay">
+        <i class="fas fa-fingerprint text-6xl text-[#00ff41] mb-6 animate-pulse"></i>
+        <button onclick="initSystem()" class="boot-btn font-mono tracking-widest">INITIALIZE_SYSTEM</button>
+        <p class="text-[#004400] mt-4 text-xs">SECURE CONNECTION REQUIRED</p>
+    </div>
+
+    <div id="reality-layer">
+        
+        <aside class="w-64 bg-black/90 border-r border-[#003300] flex flex-col z-20">
+            <div class="p-6 border-b border-[#003300] text-center">
+                <h1 class="text-2xl font-bold tracking-[0.2em] text-white glitch-hover">ROOT</h1>
+                <p class="text-[10px] text-[#00ff41]">GOD_MODE // V.9.0</p>
+            </div>
+            <nav class="flex-1 py-4 space-y-1">
+                <div onclick="switchTab('dashboard')" id="nav-dashboard" class="p-3 pl-6 cursor-pointer hover:bg-[#002200] text-[#00ff41] border-l-4 border-transparent hover:border-[#00ff41] transition-all">:: DASHBOARD</div>
+                <div onclick="switchTab('games')" id="nav-games" class="p-3 pl-6 cursor-pointer hover:bg-[#002200] text-gray-500 hover:text-[#00ff41] border-l-4 border-transparent hover:border-[#00ff41] transition-all">:: GAME_RIG</div>
+                <div onclick="switchTab('finance')" id="nav-finance" class="p-3 pl-6 cursor-pointer hover:bg-[#002200] text-gray-500 hover:text-[#00ff41] border-l-4 border-transparent hover:border-[#00ff41] transition-all">:: TREASURY</div>
+                <div onclick="switchTab('users')" id="nav-users" class="p-3 pl-6 cursor-pointer hover:bg-[#002200] text-gray-500 hover:text-[#00ff41] border-l-4 border-transparent hover:border-[#00ff41] transition-all">:: DATABASE</div>
+                <div onclick="switchTab('notify')" id="nav-notify" class="p-3 pl-6 cursor-pointer hover:bg-[#002200] text-gray-500 hover:text-[#00ff41] border-l-4 border-transparent hover:border-[#00ff41] transition-all">:: BROADCAST</div>
+            </nav>
+            <div id="audio-viz" class="h-16 w-full flex items-end justify-center gap-1 p-4 border-t border-[#003300]">
+                <div class="w-1 bg-[#004400] h-2 animate-bounce"></div>
+                <div class="w-1 bg-[#004400] h-4 animate-bounce" style="animation-delay: 0.1s"></div>
+                <div class="w-1 bg-[#004400] h-6 animate-bounce" style="animation-delay: 0.2s"></div>
+                <div class="w-1 bg-[#004400] h-3 animate-bounce" style="animation-delay: 0.3s"></div>
+                <div class="w-1 bg-[#004400] h-5 animate-bounce" style="animation-delay: 0.4s"></div>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-8 relative z-10 bg-[#020204]">
+            
+            <div id="view-dashboard" class="view-section">
+                <h2 class="text-3xl text-white font-bold tracking-widest mb-8 border-b border-[#003300] pb-2">SYSTEM_STATUS</h2>
+                
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="cyber-glass p-6">
+                        <p class="text-xs text-[#008800]">TOTAL_POPULATION</p>
+                        <h3 class="text-5xl font-bold text-white mt-2" id="statUsers">0</h3>
+                    </div>
+                    <div class="cyber-glass p-6" style="border-color: #00ffff;">
+                        <p class="text-xs text-cyan-800">INBOUND_FLOW</p>
+                        <h3 class="text-5xl font-bold text-cyan-400 mt-2" id="statDeps">0</h3>
+                    </div>
+                    <div class="cyber-glass p-6" style="border-color: #ff003c;">
+                        <p class="text-xs text-red-900">OUTBOUND_FLOW</p>
+                        <h3 class="text-5xl font-bold text-[#ff003c] mt-2" id="statWiths">0</h3>
+                    </div>
+                </div>
+
+                <div class="cyber-glass p-4 h-64 bg-black flex flex-col font-mono text-xs">
+                    <p class="text-[#00ff41] border-b border-[#004400] pb-2 mb-2">>> KERNEL_LOGS</p>
+                    <div id="consoleLogs" class="flex-1 overflow-hidden space-y-1 text-[#00aa00] opacity-80"></div>
+                </div>
+            </div>
+
+            <div id="view-games" class="view-section hide">
+                <h2 class="text-2xl text-white mb-6 border-b border-[#003300]">MANIPULATION_MATRIX</h2>
+                <div class="grid grid-cols-2 gap-8">
+                    <div class="cyber-glass p-6">
+                        <h3 class="text-lg font-bold text-purple-400 mb-4 flex justify-between">
+                            WIN_GO <span class="text-[10px] text-[#00ff41] border border-[#00ff41] px-1">ACTIVE</span>
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2 mb-4 text-center text-xs">
+                            <div class="border border-green-900 p-2"><p>GREEN</p><p class="text-lg text-green-500">₹<span id="poolGreen">0</span></p></div>
+                            <div class="border border-purple-900 p-2"><p>VIOLET</p><p class="text-lg text-purple-500">₹<span id="poolViolet">0</span></p></div>
+                            <div class="border border-red-900 p-2"><p>RED</p><p class="text-lg text-red-500">₹<span id="poolRed">0</span></p></div>
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="parityResultColor" class="bg-black border border-[#004400] text-[#00ff41] p-2 flex-1 outline-none">
+                                <option value="random">AUTO_FAIR</option>
+                                <option value="green">FORCE_GREEN</option>
+                                <option value="red">FORCE_RED</option>
+                                <option value="violet">FORCE_VIOLET</option>
+                            </select>
+                            <button onclick="saveGameSetting('parity')" class="cmd-btn">INJECT</button>
+                        </div>
+                    </div>
+                    <div class="cyber-glass p-6">
+                        <h3 class="text-lg font-bold text-red-500 mb-4 flex justify-between">
+                            AVIATOR <span class="text-[10px] text-[#00ff41] border border-[#00ff41] px-1">ACTIVE</span>
+                        </h3>
+                        <div class="bg-black p-3 border border-[#003300] mb-4 text-xs font-mono">
+                            <p>> ALGORITHM: <span class="text-yellow-500">PROFIT_MAXIMIZER</span></p>
+                            <p>> LOSS_LIMIT: ₹500</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="number" id="aviatorCrash" placeholder="CRASH (e.g. 1.10)" step="0.01" class="bg-black border border-[#004400] text-[#00ff41] p-2 flex-1 outline-none">
+                            <button onclick="saveGameSetting('aviator')" class="cmd-btn danger">CRASH</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-finance" class="view-section hide">
+                <div class="grid grid-cols-2 gap-6 h-[600px]">
+                    <div class="cyber-glass p-4 flex flex-col">
+                        <h2 class="text-[#00ff41] mb-4 font-bold">> INBOUND (DEPOSIT)</h2>
+                        <div id="depositList" class="flex-1 overflow-y-auto pr-2 space-y-2"></div>
+                    </div>
+                    <div class="cyber-glass p-4 flex flex-col border-red-900">
+                        <h2 class="text-[#ff003c] mb-4 font-bold">> OUTBOUND (WITHDRAW)</h2>
+                        <div id="withdrawList" class="flex-1 overflow-y-auto pr-2 space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-users" class="view-section hide">
+                <div class="flex justify-between mb-4">
+                    <h2 class="text-xl">> IDENTITY_DB</h2>
+                    <input type="text" id="searchUser" placeholder="QUERY UID..." class="bg-black border border-[#004400] text-[#00ff41] p-2 w-64 outline-none">
+                </div>
+                <div class="cyber-glass overflow-hidden">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-[#001100] border-b border-[#004400] text-[#005500]">
+                            <tr><th class="p-3">ID</th><th class="p-3">CREDITS</th><th class="p-3">STATE</th><th class="p-3 text-right">CMD</th></tr>
+                        </thead>
+                        <tbody id="userList" class="divide-y divide-[#002200]"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="view-notify" class="view-section hide">
+                <h2 class="text-xl mb-4">> GLOBAL_BROADCAST</h2>
+                <div class="cyber-glass p-6 max-w-xl">
+                    <input type="text" id="annTitle" placeholder="HEADER" class="bg-black border border-[#004400] text-[#00ff41] p-3 w-full mb-4 outline-none">
+                    <textarea id="annMsg" rows="4" placeholder="PAYLOAD..." class="bg-black border border-[#004400] text-[#00ff41] p-3 w-full mb-4 outline-none"></textarea>
+                    <button onclick="sendAnnouncement()" class="cmd-btn w-full">TRANSMIT</button>
+                </div>
+            </div>
+
+            <div id="view-settings" class="view-section hide">
+                 <h2 class="text-xl mb-4">> CONFIG</h2>
+                 <div class="cyber-glass p-6 max-w-xl">
+                     <label class="text-xs text-[#005500]">GATEWAY_UPI</label>
+                     <div class="flex gap-2 mt-1">
+                         <input type="text" id="adminUpiInput" class="bg-black border border-[#004400] text-[#00ff41] p-3 flex-1 outline-none">
+                         <button id="saveUpiBtn" class="cmd-btn">WRITE</button>
+                     </div>
+                 </div>
+            </div>
+
+        </main>
+
+        <aside class="w-48 bg-black/90 border-l border-[#003300] hidden lg:block p-2 overflow-hidden z-10">
+            <div class="data-stream" id="hexStream"></div>
+        </aside>
+
+    </div>
+
+    <div id="editUserModal" class="fixed inset-0 bg-black/90 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="cyber-glass p-8 w-96 border-blue-500">
+            <h3 class="text-xl font-bold text-blue-400 mb-6">MODIFY_ENTITY</h3>
+            <input type="hidden" id="editUid">
+            <input type="number" id="editBalance" class="bg-black border border-blue-900 text-white p-3 w-full mb-4 outline-none">
+            <div class="flex items-center gap-3 mb-6 p-3 border border-blue-900">
+                <input type="checkbox" id="editBan" class="accent-red-500">
+                <label for="editBan" class="text-red-500 font-bold">BLACKLIST</label>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('editUserModal').classList.add('hidden')" class="cmd-btn w-full">ABORT</button>
+                <button onclick="saveUserChanges()" class="cmd-btn w-full" style="border-color: #3b82f6; color: #3b82f6;">COMMIT</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, setDoc, increment, runTransaction, query, where, orderBy } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAvuTedi4hNLDTHwNt3tElmZZmwmxBC_zo",
+            authDomain: "rupeedesk7.firebaseapp.com",
+            projectId: "rupeedesk7",
+            storageBucket: "rupeedesk7.firebasestorage.app",
+            messagingSenderId: "1013963357851",
+            appId: "1:1013963357851:android:89d07511ca0da5fded503e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- AUDIO ENGINE ---
+        const sfx = {
+            ambient: new Audio('https://assets.mixkit.co/active_storage/sfx/2068/2068-preview.mp3'), // Drone
+            click: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'), // Mechanical
+            hover: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'), // Chirp
+            success: new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3'),
+            error: new Audio('https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3'),
+            type: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3')
+        };
+        sfx.ambient.loop = true; sfx.ambient.volume = 0.3;
+
+        // Boot Sequence
+        window.initSystem = () => {
+            sfx.ambient.play().catch(()=>{});
+            playSfx('success');
+            
+            const btn = document.querySelector('.boot-btn');
+            btn.innerText = "ACCESS GRANTED";
+            btn.style.borderColor = "#00ff41";
+            
+            setTimeout(() => {
+                document.getElementById('boot-overlay').style.opacity = 0;
+                setTimeout(() => {
+                    document.getElementById('boot-overlay').style.display = 'none';
+                    document.getElementById('reality-layer').style.opacity = 1;
+                    typeWriterLog("SYSTEM ONLINE. CONNECTED TO MAINFRAME.");
+                }, 1000);
+            }, 1000);
+
+            startHexStream();
+        };
+
+        function playSfx(name) { 
+            const s = sfx[name].cloneNode(); s.volume = 0.5; s.play().catch(()=>{}); 
+        }
+
+        // Add Sound to Buttons
+        document.addEventListener('click', (e) => { if(e.target.tagName === 'BUTTON' || e.target.classList.contains('nav-link')) playSfx('click'); });
+        document.addEventListener('mouseover', (e) => { if(e.target.tagName === 'BUTTON' || e.target.classList.contains('nav-link')) playSfx('hover'); });
+
+        // --- VISUALS ---
+        
+        // Hex Stream
+        function startHexStream() {
+            const el = document.getElementById('hexStream');
+            setInterval(() => {
+                let hex = "";
+                for(let i=0; i<40; i++) hex += Math.floor(Math.random()*16).toString(16).toUpperCase() + (i%2==0?" ":"");
+                el.innerText = hex + "\n" + el.innerText.substring(0, 1000);
+            }, 100);
+        }
+
+        // Typewriter Log
+        function typeWriterLog(text) {
+            const box = document.getElementById('consoleLogs');
+            const p = document.createElement('p');
+            p.className = "text-[#00ff41] text-xs mb-1";
+            box.prepend(p);
+            
+            let i = 0;
+            const int = setInterval(() => {
+                p.innerText += text.charAt(i);
+                // if(i%3===0) playSfx('type'); // Too noisy if enabled
+                i++;
+                if(i > text.length) clearInterval(int);
+            }, 30);
+        }
+
+        // 3D Tilt
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 80;
+            const y = (window.innerHeight / 2 - e.pageY) / 80;
+            document.getElementById('reality-layer').style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        // --- LOGIC ---
+        window.switchTab = (view) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hide'));
+            document.getElementById('view-' + view).classList.remove('hide');
+            document.querySelectorAll('.nav-link').forEach(el => { 
+                el.classList.remove('text-[#00ff41]', 'bg-[#002200]', 'border-l-4', 'border-[#00ff41]');
+                el.classList.add('text-gray-500', 'border-transparent');
+            });
+            const nav = document.getElementById('nav-' + view);
+            nav.classList.add('text-[#00ff41]', 'bg-[#002200]', 'border-l-4', 'border-[#00ff41]');
+            nav.classList.remove('text-gray-500', 'border-transparent');
+        };
+
+        // Dashboard
+        onSnapshot(collection(db, "users"), snap => document.getElementById('statUsers').innerText = snap.size);
+        onSnapshot(query(collection(db, "deposits"), where("status", "==", "pending")), snap => document.getElementById('statDeps').innerText = snap.size);
+        onSnapshot(query(collection(db, "deposits"), where("status", "==", "pending"), where("type", "==", "withdraw")), snap => document.getElementById('statWiths').innerText = snap.size);
+
+        // Finance
+        onSnapshot(collection(db, "deposits"), (snap) => {
+            const dList = document.getElementById('depositList');
+            const wList = document.getElementById('withdrawList');
+            dList.innerHTML = ""; wList.innerHTML = "";
+
+            snap.forEach(doc => {
+                const data = doc.data();
+                if (data.status === 'pending') {
+                    if (data.type === 'deposit') {
+                        dList.innerHTML += `
+                        <div class="cyber-glass p-4 flex justify-between items-center bg-black/60 mb-2">
+                            <div><p class="text-[#00ff41] font-bold text-lg">₹${data.amount}</p><p class="text-xs text-gray-500">${data.userEmail}</p><p class="text-[10px] text-yellow-600">UTR: ${data.utr}</p></div>
+                            <div class="flex gap-2"><button onclick="processTx('${doc.id}', '${data.userId}', ${data.amount}, 'approve')" class="cmd-btn text-xs">OK</button><button onclick="processTx('${doc.id}', null, 0, 'reject')" class="cmd-btn danger text-xs">NO</button></div>
+                        </div>`;
+                    } else {
+                        const b = data.bankDetails || {};
+                        wList.innerHTML += `
+                        <div class="cyber-glass p-4 border-l-4 border-red-600 bg-black/60 mb-2">
+                            <div class="flex justify-between mb-2"><span class="text-red-500 font-bold">OUT: ₹${data.amount}</span></div>
+                            <div class="bg-[#050505] p-2 text-[10px] text-gray-400 border border-[#220000]">${b.name} | ${b.acc}</div>
+                            <div class="flex gap-2 mt-2"><button onclick="processWithdraw('${doc.id}', '${data.userId}', ${data.amount})" class="cmd-btn text-xs">PAID</button><button onclick="processTx('${doc.id}', null, 0, 'reject')" class="cmd-btn danger text-xs">DENY</button></div>
+                        </div>`;
+                    }
+                }
+            });
+        });
+
+        window.processTx = async (id, uid, amount, action) => {
+            try {
+                if(action === 'approve') {
+                    await runTransaction(db, async (t) => { t.update(doc(db, "deposits", id), { status: 'approved' }); t.update(doc(db, "users", uid), { balance: increment(amount) }); });
+                    typeWriterLog(`> DEPOSIT APPROVED: ₹${amount}`);
+                    playSfx('success');
+                } else {
+                    await updateDoc(doc(db, "deposits", id), { status: 'rejected' });
+                    typeWriterLog(`> TX REJECTED: ${id}`);
+                    playSfx('error');
+                }
+            } catch(e) { alert(e); }
+        };
+
+        window.processWithdraw = async (id, uid, amount) => {
+            if(!confirm("Confirm transfer?")) return;
+            await updateDoc(doc(db, "deposits", id), { status: 'approved' });
+            typeWriterLog(`> WITHDRAW FINALIZED: ₹${amount}`);
+            playSfx('success');
+        };
+
+        // Users
+        onSnapshot(collection(db, "users"), (snap) => {
+            const list = document.getElementById('userList');
+            list.innerHTML = "";
+            snap.forEach(d => {
+                const u = d.data();
+                list.innerHTML += `
+                <tr class="border-b border-[#002200] hover:bg-[#001100]">
+                    <td class="p-3 font-bold text-white">${u.email}</td>
+                    <td class="p-3 text-yellow-400">₹${u.balance.toFixed(2)}</td>
+                    <td class="p-3">${u.banned ? '<span class="text-red-500">BAN</span>' : '<span class="text-green-500">OK</span>'}</td>
+                    <td class="p-3 text-right"><button onclick="editUser('${d.id}', ${u.balance}, ${u.banned||false})" class="text-blue-400 hover:underline">[MOD]</button></td>
+                </tr>`;
+            });
+        });
+
+        window.editUser = (id, bal, ban) => {
+            document.getElementById('editUid').value = id; document.getElementById('editBalance').value = bal;
+            document.getElementById('editBan').checked = ban; document.getElementById('editUserModal').classList.remove('hidden');
+        };
+
+        window.saveUserChanges = async () => {
+            const id = document.getElementById('editUid').value;
+            const bal = parseFloat(document.getElementById('editBalance').value);
+            const ban = document.getElementById('editBan').checked;
+            await updateDoc(doc(db, "users", id), { balance: bal, banned: ban });
+            document.getElementById('editUserModal').classList.add('hidden');
+            typeWriterLog(`> USER MODIFIED: ${id}`);
+            playSfx('success');
+        };
+
+        // Game Control
+        window.saveGameSetting = async (game) => {
+            if(game === 'aviator') {
+                const val = document.getElementById('aviatorCrash').value;
+                await setDoc(doc(db, "game_settings", "aviator"), { nextCrash: val ? parseFloat(val) : null }, { merge: true });
+                typeWriterLog(`> AVIATOR OVERRIDE: ${val}x`);
+            } else {
+                const val = document.getElementById('parityResultColor').value;
+                await setDoc(doc(db, "game_settings", "parity"), { nextResult: val }, { merge: true });
+                typeWriterLog(`> WIN GO FORCE: ${val.toUpperCase()}`);
+            }
+            playSfx('success');
+        };
+
+        window.sendAnnouncement = async () => {
+            const title = document.getElementById('annTitle').value;
+            const msg = document.getElementById('annMsg').value;
+            if(!title || !msg) return;
+            await setDoc(doc(collection(db, "announcements")), { title: title, message: msg, timestamp: new Date() });
+            typeWriterLog("> BROADCAST SENT");
+            playSfx('success');
+        };
+        
+        document.getElementById('saveUpiBtn').addEventListener('click', async () => {
+            await setDoc(doc(db, "settings", "admin"), { upiId: document.getElementById('adminUpiInput').value }, { merge: true });
+            typeWriterLog("> UPI CONFIG UPDATED");
+            playSfx('success');
+        });
+    </script>
+</body>
+</html>
